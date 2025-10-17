@@ -1,0 +1,554 @@
+{
+ "Resources": {
+  "ResilientVPCCED76AF3": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/Resource"
+   }
+  },
+  "ResilientVPCpublicSubnet1SubnetEC1FC317": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.0.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC/publicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "ResilientVPCCED76AF3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet1/Subnet"
+   }
+  },
+  "ResilientVPCpublicSubnet1RouteTableDDB44EF8": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC/publicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "ResilientVPCCED76AF3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet1/RouteTable"
+   }
+  },
+  "ResilientVPCpublicSubnet1RouteTableAssociationF91FA5F4": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "ResilientVPCpublicSubnet1RouteTableDDB44EF8"
+    },
+    "SubnetId": {
+     "Ref": "ResilientVPCpublicSubnet1SubnetEC1FC317"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet1/RouteTableAssociation"
+   }
+  },
+  "ResilientVPCpublicSubnet1DefaultRoute993719E9": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "ResilientVPCIGW992A5303"
+    },
+    "RouteTableId": {
+     "Ref": "ResilientVPCpublicSubnet1RouteTableDDB44EF8"
+    }
+   },
+   "DependsOn": [
+    "ResilientVPCVPCGW5B9E1292"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet1/DefaultRoute"
+   }
+  },
+  "ResilientVPCpublicSubnet2Subnet5A01F4C0": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.1.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC/publicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "ResilientVPCCED76AF3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet2/Subnet"
+   }
+  },
+  "ResilientVPCpublicSubnet2RouteTableB94EC377": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC/publicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "ResilientVPCCED76AF3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet2/RouteTable"
+   }
+  },
+  "ResilientVPCpublicSubnet2RouteTableAssociationDAB987F4": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "ResilientVPCpublicSubnet2RouteTableB94EC377"
+    },
+    "SubnetId": {
+     "Ref": "ResilientVPCpublicSubnet2Subnet5A01F4C0"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet2/RouteTableAssociation"
+   }
+  },
+  "ResilientVPCpublicSubnet2DefaultRoute218CE3C6": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "ResilientVPCIGW992A5303"
+    },
+    "RouteTableId": {
+     "Ref": "ResilientVPCpublicSubnet2RouteTableB94EC377"
+    }
+   },
+   "DependsOn": [
+    "ResilientVPCVPCGW5B9E1292"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/publicSubnet2/DefaultRoute"
+   }
+  },
+  "ResilientVPCIGW992A5303": {
+   "Type": "AWS::EC2::InternetGateway",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "NetworkStack/ResilientVPC"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/IGW"
+   }
+  },
+  "ResilientVPCVPCGW5B9E1292": {
+   "Type": "AWS::EC2::VPCGatewayAttachment",
+   "Properties": {
+    "InternetGatewayId": {
+     "Ref": "ResilientVPCIGW992A5303"
+    },
+    "VpcId": {
+     "Ref": "ResilientVPCCED76AF3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/ResilientVPC/VPCGW"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/0WOwQqDMBBEv8V73FbtD4iH0pvE4rUk2y2malLMBhHx36tU6mlmHgMzKaTJBc6RGn2MzzbujIa5YoWtWNGDMIW5/qAoXrYuC1EG3RmsgrbEGzucdIHprnRHBz9Y7r1Do9g4+y9v5maZhrV5VUyjmvaZPeW8/mh6srwISd6FAWkR5cSNs6cMkgyy6O2NiYdg2fQE8qdft95mrNQAAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "NetworkStack/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefResilientVPCCED76AF3EAFBCA3F": {
+   "Value": {
+    "Ref": "ResilientVPCCED76AF3"
+   },
+   "Export": {
+    "Name": "NetworkStack:ExportsOutputRefResilientVPCCED76AF3EAFBCA3F"
+   }
+  },
+  "ExportsOutputRefResilientVPCpublicSubnet1SubnetEC1FC317E5E97FA5": {
+   "Value": {
+    "Ref": "ResilientVPCpublicSubnet1SubnetEC1FC317"
+   },
+   "Export": {
+    "Name": "NetworkStack:ExportsOutputRefResilientVPCpublicSubnet1SubnetEC1FC317E5E97FA5"
+   }
+  },
+  "ExportsOutputRefResilientVPCpublicSubnet2Subnet5A01F4C037C830B0": {
+   "Value": {
+    "Ref": "ResilientVPCpublicSubnet2Subnet5A01F4C0"
+   },
+   "Export": {
+    "Name": "NetworkStack:ExportsOutputRefResilientVPCpublicSubnet2Subnet5A01F4C037C830B0"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/crwcase/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

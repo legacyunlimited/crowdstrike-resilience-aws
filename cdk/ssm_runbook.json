@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "0.3",
+  "description": "Simulated rollback of a faulty agent update (CrowdStrike-style recovery)",
+  "assumeRole": "{{ AutomationAssumeRole }}",
+  "parameters": {
+    "InstanceId": {
+      "type": "String",
+      "description": "(Required) The ID of the instance to roll back."
+    }
+  },
+  "mainSteps": [
+    {
+      "name": "NotifyStart",
+      "action": "aws:runCommand",
+      "inputs": {
+        "DocumentName": "AWS-RunShellScript",
+        "Parameters": {
+          "commands": [
+            "echo '🚨 Faulty agent detected on instance {{ InstanceId }}'",
+            "echo 'Starting rollback process...'"
+          ]
+        }
+      }
+    },
+    {
+      "name": "RollbackAgent",
+      "action": "aws:runCommand",
+      "inputs": {
+        "DocumentName": "AWS-RunShellScript",
+        "Parameters": {
+          "commands": [
+            "sudo systemctl stop crowdstrike.service || true",
+            "sudo yum remove -y falcon-agent || true",
+            "sudo yum install -y falcon-agent-previous-version.rpm || true",
+            "sudo systemctl start crowdstrike.service || true",
+            "echo '✅ Rollback completed successfully.'"
+          ]
+        }
+      }
+    },
+    {
+      "name": "NotifyCompletion",
+      "action": "aws:runCommand",
+      "inputs": {
+        "DocumentName": "AWS-RunShellScript",
+        "Parameters": {
+          "commands": [
+            "echo 'Rollback process finished for {{ InstanceId }}'",
+            "logger Rollback completed successfully"
+          ]
+        }
+      }
+    }
+  ]
+}
+

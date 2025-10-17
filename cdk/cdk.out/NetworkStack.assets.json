@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "a0bc2852c0275c47f33db256a508ac4092f154aa306fc55054739898d38f0bbc": {
+      "displayName": "NetworkStack Template",
+      "source": {
+        "path": "NetworkStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-75ac708f": {
+          "bucketName": "cdk-crwcase-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a0bc2852c0275c47f33db256a508ac4092f154aa306fc55054739898d38f0bbc.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-crwcase-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

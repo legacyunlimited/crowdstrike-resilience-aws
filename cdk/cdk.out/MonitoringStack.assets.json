@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "4ef60d57583f1609e676fa9dae2d0857768219d7c46b4f2278ade52827b8c423": {
+      "displayName": "MonitoringStack Template",
+      "source": {
+        "path": "MonitoringStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-196e37f3": {
+          "bucketName": "cdk-crwcase-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4ef60d57583f1609e676fa9dae2d0857768219d7c46b4f2278ade52827b8c423.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-crwcase-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

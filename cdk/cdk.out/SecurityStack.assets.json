@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "327a0fc01d20e7094a0d6ab589499635ddab8fa912c74750dc08d539da268bec": {
+      "displayName": "SecurityStack Template",
+      "source": {
+        "path": "SecurityStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-a17abc30": {
+          "bucketName": "cdk-crwcase-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "327a0fc01d20e7094a0d6ab589499635ddab8fa912c74750dc08d539da268bec.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-crwcase-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

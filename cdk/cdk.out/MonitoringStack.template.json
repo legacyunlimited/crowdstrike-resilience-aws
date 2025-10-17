@@ -1,0 +1,514 @@
+{
+ "Resources": {
+  "ResilienceAlertTopic2C3E35E4": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "DisplayName": "CrowdStrikeResilienceAlerts"
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/ResilienceAlertTopic/Resource"
+   }
+  },
+  "ResilienceAlertTopicyouremailexamplecom7DEC4FD2": {
+   "Type": "AWS::SNS::Subscription",
+   "Properties": {
+    "Endpoint": "youremail@example.com",
+    "Protocol": "email",
+    "TopicArn": {
+     "Ref": "ResilienceAlertTopic2C3E35E4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/ResilienceAlertTopic/youremail@example.com/Resource"
+   }
+  },
+  "InstanceHealthAlarm26A15519": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "AlarmActions": [
+     {
+      "Ref": "ResilienceAlertTopic2C3E35E4"
+     }
+    ],
+    "AlarmDescription": "Triggers if EC2 instance health check fails.",
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "EvaluationPeriods": 1,
+    "MetricName": "StatusCheckFailed",
+    "Namespace": "AWS/EC2",
+    "Period": 300,
+    "Statistic": "Average",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/InstanceHealthAlarm/Resource"
+   }
+  },
+  "TriggerRollbackLambdaServiceRole48429865": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/TriggerRollbackLambda/ServiceRole/Resource"
+   }
+  },
+  "TriggerRollbackLambdaServiceRoleDefaultPolicy9862A84B": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "ssm:StartAutomationExecution",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "TriggerRollbackLambdaServiceRoleDefaultPolicy9862A84B",
+    "Roles": [
+     {
+      "Ref": "TriggerRollbackLambdaServiceRole48429865"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/TriggerRollbackLambda/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "TriggerRollbackLambda7C3CCDFF": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\nimport boto3, os\n\ndef handler(event, context):\n    ssm = boto3.client('ssm')\n    instance_id = os.environ.get('INSTANCE_ID', 'i-0123456789abcdef0')\n    try:\n        response = ssm.start_automation_execution(\n            DocumentName='RollbackAgentAutomation',\n            Parameters={'InstanceId': [instance_id]}\n        )\n        print('Started rollback automation:', response)\n    except Exception as e:\n        print('Error starting automation:', e)\n    return {'status': 'ok'}\n"
+    },
+    "Environment": {
+     "Variables": {
+      "INSTANCE_ID": "i-0123456789abcdef0"
+     }
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "TriggerRollbackLambdaServiceRole48429865",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "TriggerRollbackLambdaServiceRoleDefaultPolicy9862A84B",
+    "TriggerRollbackLambdaServiceRole48429865"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/TriggerRollbackLambda/Resource"
+   }
+  },
+  "TriggerRollbackRunbook8A567187": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "Description": "Automatically triggers SSM rollback Lambda when EC2 alarm goes ALARM",
+    "EventPattern": {
+     "detail": {
+      "state": {
+       "value": [
+        "ALARM"
+       ]
+      }
+     },
+     "detail-type": [
+      "CloudWatch Alarm State Change"
+     ],
+     "source": [
+      "aws.cloudwatch"
+     ]
+    },
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::GetAtt": [
+        "TriggerRollbackLambda7C3CCDFF",
+        "Arn"
+       ]
+      },
+      "Id": "Target0"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/TriggerRollbackRunbook/Resource"
+   }
+  },
+  "TriggerRollbackRunbookAllowEventRuleMonitoringStackTriggerRollbackLambdaA047795C02E57B17": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "TriggerRollbackLambda7C3CCDFF",
+      "Arn"
+     ]
+    },
+    "Principal": "events.amazonaws.com",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "TriggerRollbackRunbook8A567187",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/TriggerRollbackRunbook/AllowEventRuleMonitoringStackTriggerRollbackLambdaA047795C"
+   }
+  },
+  "RollbackLambdaLogsE05704AE": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/RollbackLambdaLogs/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02Oy27CMBBFv4W9M5SEH0CV2g2LKLCvnIkLA7Yn8qMIWf53HFMkVvfMnTuPFtrNFj5W8uYbnK6NphHSIUi8imL9JG89pCPPhOLz1z7hEEePjuZAbBf3vc4CNcfpJgOeIe20dGaJVMhCSzNOEtJXtPiafudeOUPe1z0kDaSBtVoaVXvWhPeaq5SF+lM2lAeH+B8rWq7wqXh7Pn07jvPivzhnMSjP0WGJ9fdwZrvuYNNBt7p4osZFG8goGJ76AHH7dD8dAQAA"
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/crwcase/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

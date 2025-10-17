@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "38823e2fa315f9ab7f9259154904c7db20a83462cc7a929c5077a0eb1360e6a0": {
+      "displayName": "ComputeStack Template",
+      "source": {
+        "path": "ComputeStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-93737d32": {
+          "bucketName": "cdk-crwcase-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "38823e2fa315f9ab7f9259154904c7db20a83462cc7a929c5077a0eb1360e6a0.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-crwcase-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
